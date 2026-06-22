@@ -12,7 +12,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("FrontendPolicy", policy =>
     {
         policy
-            .AllowAnyOrigin()
+            .WithOrigins(
+                "http://localhost:5173",
+                "https://energy-frontend-dcauf6fbhnfrheg8.polandcentral-01.azurewebsites.net"
+            )
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
