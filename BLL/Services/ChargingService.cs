@@ -33,6 +33,7 @@ public class ChargingService : IChargingService
         }
 
         var intervals = response.Data
+            .Where(x => x.From >= from)
             .OrderBy(x => x.From)
             .ToList();
 
@@ -78,37 +79,30 @@ public class ChargingService : IChargingService
     {
         var utcDateTime = dateTime.ToUniversalTime();
 
-        if (utcDateTime.Minute == 0 || utcDateTime.Minute == 30)
-        {
-            return new DateTime(
-                utcDateTime.Year,
-                utcDateTime.Month,
-                utcDateTime.Day,
-                utcDateTime.Hour,
-                utcDateTime.Minute,
-                0,
-                DateTimeKind.Utc);
-        }
-
-        if (utcDateTime.Minute < 30)
-        {
-            return new DateTime(
-                utcDateTime.Year,
-                utcDateTime.Month,
-                utcDateTime.Day,
-                utcDateTime.Hour,
-                30,
-                0,
-                DateTimeKind.Utc);
-        }
-
-        return new DateTime(
+        var baseTime = new DateTime(
             utcDateTime.Year,
             utcDateTime.Month,
             utcDateTime.Day,
             utcDateTime.Hour,
             0,
             0,
-            DateTimeKind.Utc).AddHours(1);
+            DateTimeKind.Utc);
+
+        if (utcDateTime.Minute == 0 &&
+            utcDateTime.Second == 0 &&
+            utcDateTime.Millisecond == 0)
+        {
+            return baseTime;
+        }
+
+        if (utcDateTime.Minute < 30 ||
+            (utcDateTime.Minute == 30 &&
+             utcDateTime.Second == 0 &&
+             utcDateTime.Millisecond == 0))
+        {
+            return baseTime.AddMinutes(30);
+        }
+
+        return baseTime.AddHours(1);
     }
 }
