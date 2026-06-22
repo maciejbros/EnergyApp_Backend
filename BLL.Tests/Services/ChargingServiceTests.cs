@@ -9,7 +9,7 @@ public class ChargingServiceTests
     [Fact]
     public async Task FindBestChargingWindowAsync_ShouldReturnBestWindow()
     {
-        var start = new DateTime(2026, 6, 22, 0, 0, 0, DateTimeKind.Utc);
+        var start = DateTime.UtcNow.Date.AddDays(1);
 
         var response = new GenerationResponseDto
         {
